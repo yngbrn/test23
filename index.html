@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>References* - Attendance System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Particle Animation Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(74, 144, 226, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(31, 38, 135, 0.5);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4A90E2;
+            margin-bottom: 10px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        /* Employee Interface */
+        .employee-form {
+            display: none;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(74, 144, 226, 0.2);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Camera Section */
+        .camera-section {
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 12px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: #4A90E2;
+            border: 2px solid #4A90E2;
+        }
+
+        .btn-secondary:hover {
+            background: #4A90E2;
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        /* Status Indicator */
+        .status {
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 20px 0;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        .status.checked-in {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 2px solid #28a745;
+        }
+
+        .status.checked-out {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 2px solid #dc3545;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Admin Dashboard */
+        .admin-dashboard {
+            display: none;
+            max-width: 1200px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4A90E2;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Data Table */
+        .data-table {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-header {
+            background: #4A90E2;
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+        }
+
+        .table-content {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .attendance-record {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto;
+            gap: 20px;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .attendance-record:hover {
+            background: rgba(74, 144, 226, 0.05);
+        }
+
+        .employee-photo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Task Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        .task-templates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .task-template {
+            padding: 8px 15px;
+            background: rgba(74, 144, 226, 0.1);
+            border: 1px solid #4A90E2;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .task-template:hover {
+            background: #4A90E2;
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(74, 144, 226, 0.2);
+            border-radius: 12px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translate(-50%, -60%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .dark-mode-toggle.active {
+            background: #4A90E2;
+        }
+
+        .toggle-slider {
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            margin: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .dark-mode-toggle.active .toggle-slider {
+            transform: translateX(20px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card {
+                padding: 25px;
+                margin: 10px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .attendance-record {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(74, 144, 226, 0.3);
+            border-left: 4px solid #4A90E2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1001;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Dark Mode Toggle -->
+    <div class="dark-mode-toggle" id="darkModeToggle">
+        <div class="toggle-slider"></div>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="card" id="welcomeScreen">
+            <h1 class="logo">References*</h1>
+            <p class="subtitle">Smart Attendance Management System</p>
+            <button class="btn btn-primary" onclick="showEmployeeInterface()">
+                <i class="fas fa-clock"></i> Employee Check-in
+            </button>
+            <button class="btn btn-secondary" onclick="showAdminLogin()">
+                <i class="fas fa-user-shield"></i> Admin Dashboard
+            </button>
+        </div>
+
+        <!-- Employee Interface -->
+        <div class="card employee-form" id="employeeInterface">
+            <h2 style="color: #4A90E2; margin-bottom: 30px;">
+                <i class="fas fa-user"></i> Employee Portal
+            </h2>
+
+            <div class="input-group">
+                <label for="employeeName">Full Name</label>
+                <input type="text" id="employeeName" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="employeeId">Employee ID</label>
+                <input type="text" id="employeeId" placeholder="Enter your employee ID" required>
+            </div>
+
+            <div class="camera-section">
+                <label style="display: block; margin-bottom: 15px; font-weight: 600; color: #333;">
+                    Take Photo for Verification
+                </label>
+                <video id="video" autoplay muted></video>
+                <canvas id="canvas" width="300" height="300"></canvas>
+                <div id="photoPreview"></div>
+                <button class="btn btn-secondary" id="captureBtn" onclick="capturePhoto()">
+                    <i class="fas fa-camera"></i> Capture Photo
+                </button>
+            </div>
+
+            <div id="statusSection" style="display: none;">
+                <div id="currentStatus" class="status"></div>
+            </div>
+
+            <div class="loading" id="loading"></div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success" id="checkinBtn" onclick="checkIn()">
+                    <i class="fas fa-sign-in-alt"></i> Check In
+                </button>
+                <button class="btn btn-danger" id="checkoutBtn" onclick="checkOut()" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Check Out
+                </button>
+            </div>
+
+            <button class="btn btn-secondary" onclick="goBack()" style="margin-top: 20px;">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div class="admin-dashboard" id="adminDashboard">
+            <div class="dashboard-header">
+                <div>
+                    <h2 style="color: #4A90E2; margin-bottom: 5px;">Admin Dashboard</h2>
+                    <p style="color: #666;">References* Attendance Analytics</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                    <button class="btn btn-secondary" onclick="signOutAdmin()">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="todayCheckIns">0</div>
+                    <div class="stat-label">Today's Check-ins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="activeEmployees">0</div>
+                    <div class="stat-label">Currently Active</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEmployees">0</div>
+                    <div class="stat-label">Total Employees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgHours">0</div>
+                    <div class="stat-label">Avg Hours Today</div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-header">
+                    <i class="fas fa-table"></i> Attendance Records
+                </div>
+                <div class="table-content" id="attendanceTable">
+                    <!-- Records will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <h3 style="color: #4A90E2; margin-bottom: 20px;">
+                <i class="fas fa-tasks"></i> Describe Your Tasks
+            </h3>
+            <p style="color: #666; margin-bottom: 20px;">
+                What did you accomplish during your work session?
+            </p>
+            
+            <div class="task-templates">
+                <span class="task-template" onclick="addTaskTemplate('Meeting with clients')">Meeting with clients</span>
+                <span class="task-template" onclick="addTaskTemplate('Project development')">Project development</span>
+                <span class="task-template" onclick="addTaskTemplate('Email management')">Email management</span>
+                <span class="task-template" onclick="addTaskTemplate('Research & analysis')">Research & analysis</span>
+                <span class="task-template" onclick="addTaskTemplate('Administrative work')">Administrative work</span>
+                <span class="task-template" onclick="addTaskTemplate('Training & learning')">Training & learning</span>
+            </div>
+
+            <textarea id="taskDescription" placeholder="Describe your tasks and accomplishments..."></textarea>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" onclick="submitTasks()">
+                    <i class="fas fa-check"></i> Submit & Check Out
+                </button>
+                <button class="btn btn-secondary" onclick="closeTaskModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Config -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, Timestamp } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-auth.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            // Replace with your Firebase config
+            apiKey: "your-api-key",
+            authDomain: "your-project.firebaseapp.com",
+            projectId: "your-project-id",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "your-sender-id",
+            appId: "your-app-id"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        // Make Firebase available globally
+        window.db = db;
+        window.auth = auth;
+        window.provider = provider;
+        window.addDoc = addDoc;
+        window.collection = collection;
+        window.getDocs = getDocs;
+        window.query = query;
+        window.orderBy = orderBy;
+        window.where = where;
+        window.Timestamp = Timestamp;
+        window.signInWithPopup = signInWithPopup;
+        window.signOut = signOut;
+        window.onAuthStateChanged = onAuthStateChanged;
+    </script>
+
+    <script>
+        // Global variables
+        let currentStream = null;
+        let capturedPhoto = null;
+        let currentEmployee = null;
+        let attendanceData = [];
+
+        // Initialize particles
+        function createParticles() {
+            const particleContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                particleContainer.appendChild(particle);
+            }
+        }
+
+        // Dark mode toggle
+        function initDarkMode() {
+            const toggle = document.getElementById('darkModeToggle');
+            const savedMode = localStorage.getItem('darkMode');
+            
+            if (savedMode === 'true') {
+                document.body.classList.add('dark-mode');
+                toggle.classList.add('active');
+            }
+
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                toggle.classList.toggle('active');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Get client IP address
+        async function getClientIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch (error) {
+                return 'Unknown';
+            }
+        }
+
+        // Get device fingerprint
+        function getDeviceFingerprint() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('Device fingerprint', 2, 2);
+            
+            return {
+                userAgent: navigator.userAgent,
+                screenResolution: `${screen.width}x${screen.height}`,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                language: navigator.language,
+                canvasFingerprint: canvas.toDataURL()
+            };
+        }
+
+        // Navigation functions
+        function showEmployeeInterface() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('employeeInterface').style.display = 'block';
+            startCamera();
+        }
+
+        function showAdminLogin() {
+            if (!window.auth) {
+                showNotification('Firebase not configured. Please check setup instructions.', 'error');
+                return;
+            }
+
+            signInWithPopup(window.auth, window.provider)
+                .then((result) => {
+                    const user = result.user;
+                    if (user.email === 'brennx9619@gmail.com') {
+                        document.getElementById('welcomeScreen').style.display = 'none';
+                        document.getElementById('adminDashboard').style.display = 'block';
+                        loadAdminData();
+                        showNotification('Welcome to admin dashboard!');
+                    } else {
+                        signOut(window.auth);
+                        showNotification('Access denied. Only authorized admin can access.', 'error');
+                    }
+                })
+                .catch((error) => {
+                    showNotification('Login failed: ' + error.message, 'error');
+                });
+        }
+
+        function signOutAdmin() {
+            signOut(window.auth).then(() => {
+                goBack();
+                showNotification('Signed out successfully');
+            });
+        }
+
+        function goBack() {
+            document.getElementById('employeeInterface').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            stopCamera();
+        }
+
+        // Camera functions
+        async function startCamera() {
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: 300, 
+                        height: 300,
+                        facingMode: 'user'
+                    } 
+                });
+                document.getElementById('video').srcObject = currentStream;
+            } catch (error) {
+                showNotification('Camera access denied. Please allow camera access.', 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            capturedPhoto = canvas.toDataURL('image/jpeg', 0.8);
+            
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = `<img src="${capturedPhoto}" class="photo-preview" alt="Captured photo">`;
+            
+            document.getElementById('captureBtn').innerHTML = '<i class="fas fa-check"></i> Photo Captured';
+            document.getElementById('captureBtn').style.background = '#28a745';
+            
+            showNotification('Photo captured successfully!');
+        }
+
+        // Attendance functions
+        async function checkIn() {
+            const name = document.getElementById('employeeName').value.trim();
+            const employeeId = document.getElementById('employeeId').value.trim();
+
+            if (!name || !employeeId || !capturedPhoto) {
+                showNotification('Please fill all fields and capture photo', 'error');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const ip = await getClientIP();
+                const deviceInfo = getDeviceFingerprint();
+                const timestamp = new Date();
+
+                const attendanceRecord = {
+                    employeeName: name,
+                    employeeId: employeeId,
+                    checkInTime: timestamp,
+                    checkInPhoto: capturedPhoto,
+                    ipAddress: ip,
+                    deviceFingerprint: deviceInfo,
+                    status: 'checked-in',
+                    tasks: null,
+                    checkOutTime: null,
+                    checkOutPhoto: null,
+                    createdAt: window.Timestamp ? window.Timestamp.now() : timestamp
+                };
+
+                // Store in Firebase or local storage
+                if (window.db && window.addDoc) {
+                    await window.addDoc(window.collection(window.db, 'attendance'), attendanceRecord);
+                } else {
+                    // Fallback to local storage
+                    const localData = JSON.parse(localStorage.getItem('attendanceData') || '[]');
+                    localData.push({...attendanceRecord, id: Date.now().toString()});
+                    localStorage.setItem('attendanceData', JSON.stringify(localData));
+                }
+
+                currentEmployee = attendanceRecord;
+                
+                document.getElementById('statusSection').style.display = 'block';
+                document.getElementById('currentStatus').className = 'status checked-in';
+                document.getElementById('currentStatus').innerHTML = `
+                    <i class="fas fa-check-circle"></i> 
+                    Checked In: ${timestamp.toLocaleTimeString('en-IN')}
+                `;
+                
+                document.getElementById('checkinBtn').style.display = 'none';
+                document.getElementById('checkoutBtn').style.display = 'inline-block';
+                
+                // Disable form fields
+                document.getElementById('employeeName').disabled = true;
+                document.getElementById('employeeId').disabled = true;
+                
+                showNotification(`Welcome ${name}! Checked in successfully.`);
+                
+            } catch (error) {
+                showNotification('Check-in failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function checkOut() {
+            if (!currentEmployee) {
+                showNotification('No active check-in found', 'error');
+                return;
+            }
+
+            document.getElementById('taskModal').style.display = 'block';
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+        function addTaskTemplate(task) {
+            const textarea = document.getElementById('taskDescription');
+            const currentText = textarea.value.trim();
+            textarea.value = currentText ? currentText + '\n• ' + task : '• ' + task;
+            textarea.focus();
+        }
+
+        async function submitTasks() {
+            const tasks = document.getElementById('taskDescription').value.trim();
+            
+            if (!tasks) {
+                showNotification('Please describe your tasks before checking out', 'error');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const timestamp = new Date();
+                const ip = await getClientIP();
+                
+                // Capture checkout photo
+                const video = document.getElementById('video');
+                const canvas = document.getElementById('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0);
+                const checkOutPhoto = canvas.toDataURL('image/jpeg', 0.8);
+
+                const workDuration = Math.round((timestamp - currentEmployee.checkInTime) / (1000 * 60)); // minutes
+
+                const updateData = {
+                    checkOutTime: timestamp,
+                    checkOutPhoto: checkOutPhoto,
+                    tasks: tasks,
+                    workDuration: workDuration,
+                    status: 'checked-out',
+                    checkOutIP: ip
+                };
+
+                // Update in Firebase or local storage
+                if (window.db && window.addDoc) {
+                    // In a real app, you'd update the existing record
+                    const fullRecord = { ...currentEmployee, ...updateData };
+                    await window.addDoc(window.collection(window.db, 'attendance'), fullRecord);
+                } else {
+                    // Update local storage
+                    const localData = JSON.parse(localStorage.getItem('attendanceData') || '[]');
+                    const recordIndex = localData.findIndex(record => 
+                        record.employeeId === currentEmployee.employeeId && 
+                        record.checkInTime === currentEmployee.checkInTime
+                    );
+                    
+                    if (recordIndex !== -1) {
+                        localData[recordIndex] = { ...localData[recordIndex], ...updateData };
+                        localStorage.setItem('attendanceData', JSON.stringify(localData));
+                    }
+                }
+
+                document.getElementById('currentStatus').className = 'status checked-out';
+                document.getElementById('currentStatus').innerHTML = `
+                    <i class="fas fa-sign-out-alt"></i> 
+                    Checked Out: ${timestamp.toLocaleTimeString('en-IN')} 
+                    (${Math.floor(workDuration / 60)}h ${workDuration % 60}m)
+                `;
+
+                showNotification(`Goodbye ${currentEmployee.employeeName}! Work session completed.`);
+                
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    resetForm();
+                }, 3000);
+
+            } catch (error) {
+                showNotification('Check-out failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                closeTaskModal();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('employeeName').value = '';
+            document.getElementById('employeeId').value = '';
+            document.getElementById('employeeName').disabled = false;
+            document.getElementById('employeeId').disabled = false;
+            document.getElementById('photoPreview').innerHTML = '';
+            document.getElementById('statusSection').style.display = 'none';
+            document.getElementById('checkinBtn').style.display = 'inline-block';
+            document.getElementById('checkoutBtn').style.display = 'none';
+            document.getElementById('captureBtn').innerHTML = '<i class="fas fa-camera"></i> Capture Photo';
+            document.getElementById('captureBtn').style.background = '';
+            document.getElementById('taskDescription').value = '';
+            
+            capturedPhoto = null;
+            currentEmployee = null;
+        }
+
+        // Admin functions
+        async function loadAdminData() {
+            try {
+                let records = [];
+
+                if (window.db && window.getDocs) {
+                    const querySnapshot = await window.getDocs(
+                        window.query(
+                            window.collection(window.db, 'attendance'),
+                            window.orderBy('checkInTime', 'desc')
+                        )
+                    );
+                    querySnapshot.forEach((doc) => {
+                        records.push({ id: doc.id, ...doc.data() });
+                    });
+                } else {
+                    // Fallback to local storage
+                    records = JSON.parse(localStorage.getItem('attendanceData') || '[]');
+                }
+
+                displayAttendanceRecords(records);
+                updateStats(records);
+                
+            } catch (error) {
+                showNotification('Failed to load admin data: ' + error.message, 'error');
+            }
+        }
+
+        function displayAttendanceRecords(records) {
+            const tableContent = document.getElementById('attendanceTable');
+            
+            if (records.length === 0) {
+                tableContent.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>No attendance records found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            tableContent.innerHTML = records.map(record => {
+                const checkInTime = new Date(record.checkInTime).toLocaleString('en-IN');
+                const checkOutTime = record.checkOutTime ? new Date(record.checkOutTime).toLocaleString('en-IN') : 'Still active';
+                const duration = record.workDuration ? `${Math.floor(record.workDuration / 60)}h ${record.workDuration % 60}m` : '-';
+                const status = record.status || 'checked-in';
+                
+                return `
+                    <div class="attendance-record">
+                        <img src="${record.checkInPhoto}" alt="Employee" class="employee-photo">
+                        <div>
+                            <strong>${record.employeeName}</strong><br>
+                            <small style="color: #666;">ID: ${record.employeeId}</small><br>
+                            <small style="color: #666;">IP: ${record.ipAddress || 'N/A'}</small>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem;"><strong>In:</strong> ${checkInTime}</div>
+                            <div style="font-size: 0.9rem;"><strong>Out:</strong> ${checkOutTime}</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: bold; color: #4A90E2;">${duration}</div>
+                            <div style="font-size: 0.8rem; color: ${status === 'checked-out' ? '#dc3545' : '#28a745'};">
+                                ${status.toUpperCase()}
+                            </div>
+                        </div>
+                        <div style="max-width: 200px; font-size: 0.9rem;">
+                            ${record.tasks ? record.tasks.substring(0, 100) + '...' : 'No tasks recorded'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats(records) {
+            const today = new Date();
+            const todayRecords = records.filter(record => {
+                const recordDate = new Date(record.checkInTime);
+                return recordDate.toDateString() === today.toDateString();
+            });
+
+            const checkedInToday = todayRecords.length;
+            const currentlyActive = records.filter(record => record.status === 'checked-in').length;
+            const uniqueEmployees = new Set(records.map(record => record.employeeId)).size;
+            
+            const completedSessions = todayRecords.filter(record => record.workDuration);
+            const avgHours = completedSessions.length > 0 
+                ? (completedSessions.reduce((sum, record) => sum + record.workDuration, 0) / completedSessions.length / 60).toFixed(1)
+                : 0;
+
+            document.getElementById('todayCheckIns').textContent = checkedInToday;
+            document.getElementById('activeEmployees').textContent = currentlyActive;
+            document.getElementById('totalEmployees').textContent = uniqueEmployees;
+            document.getElementById('avgHours').textContent = avgHours;
+        }
+
+        function exportData() {
+            try {
+                let records = [];
+                
+                if (window.db) {
+                    // In a real app, fetch from Firebase
+                    showNotification('Firebase export not implemented in demo', 'error');
+                    return;
+                } else {
+                    records = JSON.parse(localStorage.getItem('attendanceData') || '[]');
+                }
+
+                if (records.length === 0) {
+                    showNotification('No data to export', 'error');
+                    return;
+                }
+
+                const csvContent = [
+                    'Employee Name,Employee ID,Check In Time,Check Out Time,Duration (minutes),Tasks,IP Address,Status',
+                    ...records.map(record => [
+                        record.employeeName,
+                        record.employeeId,
+                        new Date(record.checkInTime).toISOString(),
+                        record.checkOutTime ? new Date(record.checkOutTime).toISOString() : '',
+                        record.workDuration || '',
+                        (record.tasks || '').replace(/,/g, ';'),
+                        record.ipAddress || '',
+                        record.status || 'checked-in'
+                    ].join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `references_attendance_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showNotification('Data exported successfully!');
+                
+            } catch (error) {
+                showNotification('Export failed: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initDarkMode();
+            
+            // Check if user is already authenticated
+            if (window.onAuthStateChanged && window.auth) {
+                window.onAuthStateChanged(window.auth, (user) => {
+                    if (user && user.email === 'brennx9619@gmail.com') {
+                        // Admin is logged in
+                    } else if (user) {
+                        // Unauthorized user
+                        signOut(window.auth);
+                    }
+                });
+            }
+
+            // Auto-cleanup old records (35 days)
+            cleanupOldRecords();
+        });
+
+        function cleanupOldRecords() {
+            try {
+                const records = JSON.parse(localStorage.getItem('attendanceData') || '[]');
+                const cutoffDate = new Date();
+                cutoffDate.setDate(cutoffDate.getDate() - 35);
+
+                const filteredRecords = records.filter(record => {
+                    const recordDate = new Date(record.checkInTime);
+                    return recordDate > cutoffDate;
+                });
+
+                localStorage.setItem('attendanceData', JSON.stringify(filteredRecords));
+            } catch (error) {
+                console.error('Cleanup failed:', error);
+            }
+        }
+
+        // Add dark mode styles
+        const darkModeStyles = `
+            body.dark-mode {
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            }
+            
+            body.dark-mode .card {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+            }
+            
+            body.dark-mode .input-group input,
+            body.dark-mode .input-group select,
+            body.dark-mode textarea {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                border-color: rgba(74, 144, 226, 0.3);
+            }
+            
+            body.dark-mode .data-table,
+            body.dark-mode .stat-card {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+            }
+            
+            body.dark-mode .attendance-record:hover {
+                background: rgba(74, 144, 226, 0.2);
+            }
+            
+            body.dark-mode .modal-content {
+                background: #2d3748;
+                color: white;
+            }
+        `;
+
+        // Inject dark mode styles
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = darkModeStyles;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
